@@ -36,3 +36,4 @@ target-version = "py312"
 [tool.pytest.ini_options]
 addopts = "-p no:cacheprovider"
 testpaths = ["tests"]
+pythonpath = ["."]
