@@ -1,0 +1,150 @@
+<!doctype html>
+<html lang="zh-CN" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ImgSearch · 图片搜索</title>
+  <link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body data-mode="home">
+  <header class="topbar">
+    <a class="brand" href="#" id="brand" aria-label="回到图片库">
+      <img src="/static/icon.svg" alt="" class="brand-mark">
+      <span class="brand-name">ImgSearch</span>
+    </a>
+    <div class="topactions">
+      <button class="btn ghost" id="modelBtn" title="查看本地模型">模型</button>
+      <button class="btn ghost" id="themeBtn" title="主题">主题</button>
+      <button class="btn ghost" id="settingsBtn" title="设置">设置</button>
+    </div>
+  </header>
+
+  <div id="indexBar" class="indexbar hidden">
+    <div class="indexbar-text" id="indexText"></div>
+    <div class="progress"><div class="progress-fill" id="indexFill"></div></div>
+    <button class="btn small" id="pauseBtn">暂停</button>
+  </div>
+
+  <div id="modelPanel" class="panel hidden"></div>
+
+  <section class="hero" id="hero">
+    <div class="hero-inner">
+      <div class="hero-copy">
+        <h1 class="hero-title"><span id="heroLine1">说一句，</span><br><span id="heroLine2">找到那张图。</span></h1>
+        <p class="hero-lede" id="heroLede"></p>
+      </div>
+      <div class="search-frame" id="searchFrame">
+        <i class="vf vf-tl"></i><i class="vf vf-tr"></i><i class="vf vf-bl"></i><i class="vf vf-br"></i>
+        <form id="searchForm" class="searchbox" autocomplete="off" role="search">
+          <input id="q" type="search" maxlength="200" aria-label="描述想找的画面">
+          <button type="submit" class="btn primary" id="searchBtn">找图</button>
+        </form>
+      </div>
+      <div class="hero-examples" id="examples"></div>
+      <div class="search-meta">
+        <button type="button" class="filter-trigger" id="filterBtn" aria-expanded="false" aria-controls="filters" title="筛选条件">
+          <svg viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><path d="M3 5h18l-7 8v5l-4 2v-7z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg>
+          <span id="filterBtnLabel">筛选条件</span>
+          <span id="filterCount" class="filter-count hidden">0</span>
+          <svg class="chevron" viewBox="0 0 24 24" width="12" height="12" aria-hidden="true"><path d="M6 9l6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </button>
+        <div id="history" class="history hidden"></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="filters" class="filters hidden" aria-label="筛选条件">
+    <div class="filters-inner">
+      <div class="filters-head">
+        <div class="filters-title-wrap">
+          <h2 class="filters-title" id="filtersTitle">筛选条件</h2>
+          <span class="filter-hint" id="filterHint"></span>
+          <button class="btn small ghost" id="clearFilters">清空筛选</button>
+        </div>
+      </div>
+      <div class="filter-grid">
+        <div class="filter-field folders-field" id="folderChips"></div>
+        <div class="filter-field field-date">
+          <span class="filter-label">日期范围</span>
+          <div class="date-range">
+            <input type="date" id="dateFrom" aria-label="开始日期"><span class="range-sep">至</span><input type="date" id="dateTo" aria-label="结束日期">
+          </div>
+        </div>
+        <div class="filter-field field-ext" id="extChips"></div>
+        <div class="filter-field field-minres">
+          <span class="filter-label">最小分辨率</span>
+          <select id="minRes" aria-label="最小分辨率">
+            <option value="0">不限</option>
+            <option value="500">≥ 500 像素</option>
+            <option value="1000">≥ 1000 像素</option>
+            <option value="2000">≥ 2000 像素</option>
+            <option value="4000">≥ 4000 像素</option>
+          </select>
+        </div>
+        <div class="filter-field field-name">
+          <span class="filter-label">文件名包含</span>
+          <input type="text" id="nameFilter" placeholder="输入部分文件名">
+        </div>
+        <div class="filter-field field-toggles">
+          <span class="filter-label">结果处理</span>
+          <div class="filter-toggles">
+            <label class="switch"><input type="checkbox" id="strict" checked> 只看高度相关</label>
+            <label class="switch"><input type="checkbox" id="collapse" checked> 合并几乎相同的图</label>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main id="main">
+    <section id="home" class="home">
+      <div class="section-head">
+        <h2 class="section-title" id="foldersTitle">文件夹</h2>
+        <div class="home-actions">
+          <button class="btn" id="addFolderBtn">选择文件夹…</button>
+          <button class="btn ghost" id="refreshBtn">立即刷新</button>
+        </div>
+      </div>
+      <div id="folderList" class="folders"></div>
+      <div class="section-head recent-head">
+        <h2 class="section-title" id="recentTitle">最近的图片</h2>
+      </div>
+    </section>
+    <div id="resultHead" class="result-head hidden"></div>
+    <div id="grid" class="grid"></div>
+    <div id="sentinel" class="sentinel"><span id="sentinelText"></span></div>
+  </main>
+
+  <div id="lightbox" class="lightbox hidden" role="dialog" aria-modal="true" aria-label="图片预览">
+    <div class="lb-top">
+      <span class="lb-count" id="lbCount"></span>
+      <button class="lb-close" id="lbClose" title="关闭" aria-label="关闭">×</button>
+    </div>
+    <button class="lb-nav lb-prev" id="lbPrev" title="上一张" aria-label="上一张">‹</button>
+    <button class="lb-nav lb-next" id="lbNext" title="下一张" aria-label="下一张">›</button>
+    <div class="lb-stage"><img id="lbImg" alt=""></div>
+    <div class="lb-info">
+      <div class="lb-meta" id="lbMeta"></div>
+      <div class="lb-actions">
+        <button class="btn" id="lbOpen">打开文件</button>
+        <button class="btn" id="lbShow">打开所在文件夹</button>
+        <button class="btn" id="lbCopy">复制路径</button>
+        <select id="lbPaths" class="hidden"></select>
+      </div>
+      <div class="lb-path" id="lbPath"></div>
+    </div>
+  </div>
+
+  <div id="dialog" class="dialog hidden"><div class="dialog-box" id="dialogBox"></div></div>
+  <div id="toasts" class="toasts"></div>
+
+  <footer class="footer">
+    <span id="footerInfo"></span>
+    <button class="btn small ghost" id="exitBtn">退出程序</button>
+  </footer>
+
+  <script src="/static/i18n/zh-CN.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

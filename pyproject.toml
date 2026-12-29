@@ -1,0 +1,38 @@
+[project]
+name = "imgsearch"
+version = "0.1.0"
+description = "本地图片语义搜索：用一句中文描述搜出文件夹里画面相符的图片"
+readme = "README.md"
+requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
+dependencies = [
+    "onnxruntime>=1.20",
+    "numpy>=2.0",
+    "pillow>=11",
+    "tokenizers>=0.20",
+    "fastapi>=0.170.1",
+    "uvicorn>=0.58.0",
+    "pystray>=0.19.5",
+    "pillow-heif>=1.9.0",
+]
+
+[dependency-groups]
+dev = [
+    "msvc-runtime>=14.51.36231",
+    "onnx>=1.17",
+    "pyinstaller>=6.22.3",
+    "pytest>=8",
+    "ruff>=0.6",
+]
+
+[tool.uv]
+package = false
+
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.pytest.ini_options]
+addopts = "-p no:cacheprovider"
+testpaths = ["tests"]

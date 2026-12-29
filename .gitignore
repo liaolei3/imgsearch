@@ -1,0 +1,17 @@
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+models/
+data/
+.dev-data/
+.demo-data/
+test-images/
+spike/output/
+dist/
+dist-next/
+build/
+*.spec.bak
+*.part
+*.part.json
