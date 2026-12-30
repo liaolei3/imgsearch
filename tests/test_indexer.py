@@ -38,9 +38,11 @@ def env(tmp_path, monkeypatch):
     settings = SettingsStore()
     pics = tmp_path / "pics"
     (pics / "sub").mkdir(parents=True)
+    (pics / "sub" / "deep" / "deeper").mkdir(parents=True)
     (pics / "node_modules" / "pkg").mkdir(parents=True)
     _png(pics / "red.jpg", (255, 0, 0))
     _png(pics / "sub" / "blue.png", (0, 0, 255))
+    _png(pics / "sub" / "deep" / "deeper" / "green.png", (0, 255, 0))  # 多级子文件夹，应被递归扫描到
     _png(pics / "node_modules" / "pkg" / "icon.png", (0, 255, 0))  # 应被排除
     Image.new("RGB", (32, 32), (0, 0, 0)).save(pics / "app.ico", format="ICO")  # ico 格式不再支持
     shutil.copy(pics / "red.jpg", pics / "sub" / "red_copy.jpg")  # 完全相同的文件
@@ -76,14 +78,16 @@ def test_full_index_cycle(env):
     assert thumb_path(rows["red.jpg"]["id"]).exists()
     assert "icon.png" not in rows
     assert "app.ico" not in rows
+    assert "green.png" in rows and "deep" in rows["green.png"]["path"] and "deeper" in rows["green.png"]["path"]
+    assert thumb_path(rows["green.png"]["id"]).exists()
     assert changes, "应有 on_change 通知"
     folder = store.list_folders()[0]
-    assert (folder["done"], folder["failed"], folder["total"]) == (3, 1, 4)
+    assert (folder["done"], folder["failed"], folder["total"]) == (4, 1, 5)
 
     # 新增文件后重新扫描：只处理新文件
-    _png(pics / "green.png", (0, 255, 0))
+    _png(pics / "yellow.png", (255, 255, 0))
     _run(indexer)
-    assert store.counts()["done"] == 4
+    assert store.counts()["done"] == 5
 
     # 删除文件后重新扫描：记录与缩略图一并移除
     red_id = rows["red.jpg"]["id"]
@@ -93,6 +97,7 @@ def test_full_index_cycle(env):
     assert store.get_image(red_id) is None
     assert not thumb_path(red_id).exists()
     assert "green.png" in {r["filename"] for r in store.conn.execute("SELECT filename FROM images")}
+    assert "yellow.png" in {r["filename"] for r in store.conn.execute("SELECT filename FROM images")}
 
 
 def test_unavailable_folder_and_pause(env):

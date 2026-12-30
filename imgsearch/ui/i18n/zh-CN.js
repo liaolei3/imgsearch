@@ -14,6 +14,7 @@ window.I18N = {
   clearFilters: "清空筛选",
   folders: "文件夹",
   foldersTitle: "文件夹",
+  foldersHint: "自动包含所有子文件夹里的图片",
   allFolders: "全部文件夹",
   dateRange: "日期范围",
   from: "从",

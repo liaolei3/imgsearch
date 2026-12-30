@@ -613,6 +613,7 @@
     $("settingsBtn").textContent = t("settings");
     $("exitBtn").textContent = t("exitApp");
     $("foldersTitle").textContent = t("foldersTitle");
+    $("foldersHint").textContent = t("foldersHint");
     $("recentTitle").textContent = t("recent");
     $("lbOpen").textContent = t("openFile"); $("lbShow").textContent = t("showInFolder"); $("lbCopy").textContent = t("copyPath");
     $("nameFilter").placeholder = t("filenameContains");
